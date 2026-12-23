@@ -9,3 +9,8 @@ __pycache__/
 *.html
 evidence/
 reports/
+!web/index.html
+node_modules/
+_site/
+local-site/
+desktop.png
