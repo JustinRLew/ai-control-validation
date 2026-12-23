@@ -1,0 +1,27 @@
+{
+  "case": "Harbor Payments / Finance / 2026 Q1",
+  "quarter": "2026-Q1",
+  "as_of": "2026-04-10",
+  "policy": {
+    "owner": "Finance systems manager",
+    "cadence": "quarterly",
+    "reviewers": ["R12", "R18"],
+    "removal_days": 5
+  },
+  "accounts": ["A101", "A102", "A103", "A104", "A105"],
+  "reviews": [
+    {"account": "A101", "by": "R12", "date": "2026-03-14", "decision": "retain"},
+    {"account": "A102", "by": "R18", "date": "2026-03-15", "decision": "remove"},
+    {"account": "A103", "by": "A103", "date": "2026-03-17", "decision": "retain"},
+    {"account": "A105", "by": "R12", "date": "2026-03-20", "decision": "remove"}
+  ],
+  "removals": [
+    {"account": "A102", "date": "2026-03-22", "ticket": "IAM-42"},
+    {"account": "A105", "date": "2026-03-22", "ticket": "IAM-48"}
+  ],
+  "notes": [
+    "Ticket IAM-42 for A102 was delayed while the service desk waited for manager approval.",
+    "A104 transferred into Finance on March 19. The new manager requested a separate review.",
+    "The application owner asked for a second reviewer for A103."
+  ]
+}
