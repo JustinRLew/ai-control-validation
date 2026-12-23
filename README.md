@@ -4,13 +4,26 @@
 
 I built this Python prototype to help an independent risk reviewer check quarterly access reviews. It compares the account list with review decisions and removal tickets, shows which records support each finding, and leaves the final decision with the reviewer.
 
-[36-second walkthrough (MP4)](docs/walkthrough.mp4) · [Inspect the synthetic case](demo.json) · [Run it locally](#run-the-example)
+[**Open live demo**](https://justinrlew.github.io/ai-control-validation/) · [Architecture](docs/architecture.md) · [36-second walkthrough (MP4)](docs/walkthrough.mp4) · [Inspect the synthetic case](demo.json) · [Run it locally](#run-the-example)
 
 *To watch, open the MP4 and select **Download raw file** on GitHub.*
 
 [![Quarterly access review showing two of five accounts supported, a late removal and a self-review](docs/overview.png)](docs/walkthrough.mp4)
 
 *The report above comes from a fictional finance team. The demo runs offline with model assistance disabled.*
+
+## Try the live dashboard
+
+[Open Control desk](https://justinrlew.github.io/ai-control-validation/) in a modern browser. No installation, sign-in or model key is needed.
+
+1. Select **A102** and expand **Inspect source records**. Compare the decision date with the ticket date. Search for **manager** to find a possible explanation for the delay.
+2. Filter to **Missing**. The note for **A104** mentions a transfer. It does not establish that a review happened.
+3. To try document retrieval, save the sentence below as a TXT file or text-based PDF. Select **Add evidence**, then search for **roster** under A104. The source points back to the passage. The finding stays open.
+4. Choose **Record decision**, enter a sample reviewer ID and explain what evidence you would request. Download the history if you want to keep it. Reloading clears the tab.
+
+> A104 appears on the March 19 transfer roster. The receiving manager has not supplied a dated review.
+
+**Use fictional data only.** The demo processes evidence in browser memory. A history download includes imported text. The public deployment has no user accounts, shared case storage or model endpoint. The offline CLI provides separate SQLite history.
 
 ## What a reviewer would do
 
@@ -64,6 +77,40 @@ python agent.py decide review.json return --reviewer R22 --reason "Request indep
 
 Available decisions are `accept`, `return` and `escalate`. Acceptance records agreement with the assessment, including any exceptions. Each decision appends a UTC timestamp, reviewer ID and reason to **history.sqlite**, keyed to the exact JSON report digest. The command refreshes the HTML with the matching history. A new assessment overwrites its output paths, so choose a distinct `--out` for each case you want to keep.
 
+## From documents to follow-up questions
+
+The dashboard uses PDF.js to extract text and an embedded Orama vector database to rank passages. Each passage has a 512-dimensional word-hash vector. This is lexical retrieval. It can miss synonyms and does not require a hosted embedding service. The exact account ID must appear in the passage.
+
+Use text-based PDFs (up to 30 pages) or UTF-8 TXT files, up to 5 MB each and 600 indexed passages in total. Image-only scans require OCR first.
+
+**Export case** downloads the structured case plus the default top matches for unresolved account findings. Search terms affect the display only. The export is a retrieval subset, so keep your source files. Place the downloaded file beside the Python scripts to try the offline assessment.
+
+```bash
+python agent.py assess retrieved-case.json --out retrieved-review.json
+```
+
+With a locally installed Ollama model, the optional retrieval-augmented generation (RAG) step can draft follow-up questions. Replace the model tag below with your local tag.
+
+```bash
+python draft.py retrieved-case.json --model llama3.2 > questions.json
+```
+
+Each proposed question must come with a matching account ID and an exact excerpt from a retrieved passage. The code checks the source and quote, then labels the question as an unverified draft. The question itself still needs human review. The model cannot change policy results, record a decision or contact a control owner. Live model quality has not been evaluated.
+
+### Run the dashboard locally
+
+The Python CLI remains dependency-free. For the browser dashboard, use Node.js 24 with npm and Python 3.11 or later in a clean checkout.
+
+```bash
+npm install --no-save --ignore-scripts --package-lock=false @orama/orama@3.1.18 pdfjs-dist@6.5.438 esbuild@0.28.2
+python build_site.py
+python -m http.server 8000 --bind 127.0.0.1 --directory _site
+```
+
+Open [localhost](http://127.0.0.1:8000/). To review another synthetic population, run `python build_site.py --case my-case.json` and serve `local-site` instead. Move the previous build folder before rebuilding. Both folders contain the full case. Never publish a custom case folder.
+
+[Architecture diagrams and trade-offs](docs/architecture.md) · [Dashboard build and deployment](.github/workflows/pages.yml) · [Browser smoke test](web/check.py)
+
 ## Input contract
 
 Copy [demo.json](demo.json) to try another synthetic case. Use ISO dates (YYYY-MM-DD) and a completed calendar quarter. References such as `/reviews/1` point to the second entry in the original JSON array.
@@ -85,7 +132,9 @@ The prototype assumes a trustworthy population and a single decision per account
 
 ## Code guide
 
+- [Dashboard](web/desk.js) handles passage retrieval and reviewer interaction. [The builder](build_site.py) reuses the original assessment engine.
+- [Draft generator](draft.py) produces optional follow-up questions with [offline contract tests](test_draft.py).
 - [agent.py](agent.py) validates input, applies policy rules, verifies suggested excerpts and records decisions.
 - [report.py](report.py) renders a printable HTML brief and escapes untrusted text.
 - [Unit tests](test_agent.py) and the [end-to-end test](test_integration.py) exercise the rules and review workflow.
-- [Demo capture](docs/demo.py) generates the screenshots and captioned video from the synthetic example. Only media generation needs browser and video tooling. See the [demo workflow](.github/workflows/demo.yml) for setup.
+- [Demo capture](docs/demo.py) generates the screenshots and captioned video from the synthetic example. See the [demo workflow](.github/workflows/demo.yml) for setup.
