@@ -1,0 +1,52 @@
+name: Refresh synthetic demo
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/demo.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.55.0 imageio-ffmpeg==0.6.0
+          export FFMPEG=$(python -c 'import imageio_ffmpeg as ff; print(ff.get_ffmpeg_exe())')
+          python docs/demo.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: synthetic-media
+          path: |
+            docs/overview.png
+            docs/decision.png
+            docs/walkthrough.mp4
+          if-no-files-found: error
+          retention-days: 1
+  publish:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: synthetic-media
+          path: docs
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/overview.png docs/decision.png docs/walkthrough.mp4
+          git diff --cached --quiet && exit 0
+          git commit -m 'Refresh screenshots and walkthrough for the synthetic access review'
+          git push origin HEAD:main
