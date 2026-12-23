@@ -4,7 +4,9 @@
 
 I built this Python prototype to help an independent risk reviewer check quarterly access reviews. It compares the account list with review decisions and removal tickets, shows which records support each finding, and leaves the final decision with the reviewer.
 
-[Watch the 36-second walkthrough (MP4)](https://raw.githubusercontent.com/JustinRLew/ai-control-validation/main/docs/walkthrough.mp4) · [Inspect the synthetic case](demo.json) · [Run it locally](#run-the-example)
+[36-second walkthrough (MP4)](docs/walkthrough.mp4) · [Inspect the synthetic case](demo.json) · [Run it locally](#run-the-example)
+
+*To watch, open the MP4 and select **Download raw file** on GitHub.*
 
 [![Quarterly access review showing two of five accounts supported, a late removal and a self-review](docs/overview.png)](docs/walkthrough.mp4)
 
