@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Access review | Control desk</title>
+<link rel="stylesheet" href="desk.css">
+<header><nav><strong><i>✓</i> Control desk</strong><span id="mode">Access assurance</span><a href="https://github.com/JustinRLew/ai-control-validation">Source →</a></nav></header>
+<main>
+<div class="intro"><div><small>QUARTERLY ACCESS REVIEW</small>
+<h1 id="title">Preparing review…</h1><div id="meta"></div></div>
+<button id="decide" disabled>Record decision →</button></div>
+<div role="status" id="status"></div>
+<section id="metrics" aria-label="Review totals"></section>
+<div class="layout">
+<section class="panel"><div class="bar"><h2>Review queue</h2>
+<select id="filter" aria-label="Filter findings"><option value="all">All findings</option><option value="open">Needs attention</option><option>Exception</option><option>Missing</option><option>Supported</option></select></div>
+<div id="queue"></div></section>
+<section class="panel detail" aria-label="Finding details">
+<div id="detail"></div>
+<div id="evidence">
+<h3>Supporting evidence</h3>
+<form id="search"><input id="query" aria-label="Search selected account evidence" maxlength="180" placeholder="Search notes and documents"><button>Search</button></form>
+<div id="matches" aria-live="polite"></div>
+</div></section></div>
+<section class="panel tools">
+<div><h2>Evidence library</h2><p id="count"></p>
+<p>Use synthetic PDF or TXT files with account IDs. Text stays in this tab. Refresh to clear the session.</p></div>
+<div><label class="button">Add evidence<input id="upload" type="file" accept=".pdf,.txt" multiple></label>
+<button class="light" id="export">Export case</button></div>
+</section>
+<p id="notice" role="status"></p>
+<section class="panel tools" id="history" hidden></section>
+<footer>Decision support only. A matching passage can explain a finding but cannot change it. <a href="https://github.com/JustinRLew/ai-control-validation#engineering-decisions">How it works →</a></footer>
+</main>
+<dialog id="modal"><form id="decision"><h2>Review decision</h2>
+<p>This applies to the full assessment. Acceptance records agreement with the findings. It does not clear exceptions.</p>
+<label>Reviewer ID<input id="reviewer" required maxlength="60" pattern="[A-Za-z0-9_.@\-]+"></label>
+<label>Outcome<select id="outcome"><option>Return for follow-up</option><option>Escalate</option><option>Accept assessment</option></select></label>
+<label>Reason<textarea id="why" maxlength="800" required rows="4"></textarea></label>
+<p>Session only. Download a copy before leaving.</p>
+<div class="bar"><button type="button" class="light" id="close">Cancel</button><button>Save decision</button></div>
+</form></dialog>
+<script type="module" src="desk.js"></script>
+</html>
