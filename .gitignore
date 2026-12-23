@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+*.sqlite*
+*.db
+*.json
+!demo.json
+*.html
+evidence/
+reports/
