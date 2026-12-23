@@ -1,0 +1,37 @@
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#163246;font:15px/1.5 system-ui,sans-serif}
+header{background:#102f42;color:white}nav,main{width:min(1180px,92%);margin:auto}
+nav,.bar,.intro,.tools,form#search,.row>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{height:66px}nav strong{font-size:19px}nav span{margin-right:auto;color:#a0d9d1;border-left:1px solid #486473;padding-left:14px}
+i{display:inline-block;background:#84e4cb;color:#10394a;border-radius:9px;width:31px;text-align:center;margin-right:7px}
+a{color:#05645e;text-underline-offset:3px}nav a{color:white;text-decoration:none}
+.intro{margin:34px 0 22px}small{font-size:12px;letter-spacing:.13em;color:#116a65;font-weight:750}
+h1,h2,h3,p{margin:0}h1{letter-spacing:-.04em;font-size:clamp(26px,3vw,36px);line-height:1.25;margin:5px 0}
+h2{font-size:19px;letter-spacing:-.02em}h3{font-size:16px;margin:18px 0 7px}
+p,#meta,footer,#count{color:#516679}p{margin:6px 0;overflow-wrap:anywhere}
+button,.button,input,select,textarea{border:1px solid #cbd7df;border-radius:8px;background:white;color:inherit;padding:10px 13px;font:inherit;min-width:0}
+button,.button{background:#006b63;color:white;cursor:pointer;border-color:transparent;font-weight:600}
+button:hover,.button:hover{filter:brightness(.92)}button:disabled{opacity:.5}
+.light{color:#115a58;background:#ebf5f3}.button{position:relative;display:inline-block;overflow:hidden;vertical-align:middle}
+.button input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+:focus-visible,.button:focus-within{outline:3px solid #468ded;outline-offset:2px}
+#metrics,.layout{display:grid;gap:18px}#metrics{grid-template-columns:repeat(4,1fr);margin-bottom:20px}
+.panel,#metrics div,dialog{background:white;border-radius:14px;border:1px solid #dce5eb;box-shadow:0 2px 5px #10364905}
+#metrics div{padding:16px 21px;color:#516679;font-size:14px}#metrics strong{display:block;font-size:29px;color:#13364b;line-height:1.35}
+#metrics div:nth-child(2) strong{color:#007269}#metrics div:nth-child(3) strong{color:#a53f17}
+.layout{grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);align-items:start}
+.bar,.detail,.tools{padding:21px 23px}.bar select{font-size:14px;padding:7px}
+.row{background:white;width:100%;text-align:left;padding:16px 22px;color:inherit;border:0;border-top:1px solid #e0e8ed;border-radius:0;font-weight:400}
+.row:last-child{border-radius:0 0 14px 14px}.row[aria-pressed=true]{background:#edf8f6;box-shadow:inset 4px 0 #087b72}
+.row:hover{background:#f1f7fa;filter:none}.row strong{font-size:17px}.row p{margin:4px 0 0}
+.badge{font-size:12px;font-weight:650;border-radius:30px;padding:4px 10px;background:#fff1d6;color:#8a5002}
+.Exception{background:#ffece5;color:#a03918}.Supported{background:#def5ee;color:#006c58}
+.detail h2{font-size:23px;margin:8px 0;overflow-wrap:anywhere}.detail .bar{padding:0}
+#detail{border-bottom:1px solid #dae3ea;padding-bottom:16px}
+code{font-size:13px;color:#4b6572}details{margin-top:14px}summary{color:#076961;cursor:pointer;font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7f9;padding:12px;border-radius:9px;font-size:13px}
+#query{flex:1;width:100%}#matches div{margin-top:12px;background:#f4f7fa;padding:13px;border-radius:9px;overflow-wrap:anywhere}
+.tools{margin-top:18px;flex-wrap:wrap}.tools p,footer{font-size:14px}.tools>div:last-child{display:flex;gap:9px;flex-wrap:wrap}
+#notice,#status{color:#924014}footer{margin:18px 0 40px}dialog{width:min(460px,94%);padding:24px}dialog::backdrop{background:#0c243e88}
+dialog label{display:block;font-weight:600;margin-top:14px}dialog input,dialog textarea,dialog select{width:100%;margin-top:5px;font-weight:400}
+dialog .bar{padding:16px 0 0}[hidden]{display:none!important}#history{display:block}#queue>p{padding:20px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}#metrics{grid-template-columns:1fr 1fr;gap:10px}.intro{align-items:start;flex-direction:column;margin-top:20px}nav span{display:none}.bar,.detail,.tools{padding:16px}.row{padding:14px 16px}#metrics div{padding:12px}.bar{flex-wrap:wrap}}
