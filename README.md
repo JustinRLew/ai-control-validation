@@ -1,8 +1,36 @@
 # AI-Powered Control Validation Agent
 
-A quarterly access review can show that every submitted record was approved and still miss an account. This Python assistant starts with the account population, reconciles it against review decisions and removal tickets, and gives a second-line reviewer a list of exceptions to investigate.
+**Five accounts were in scope. Only four appeared in the review file.** If an analyst started with completed reviews, they would miss the fifth account entirely.
 
-**Scope** · Local portfolio prototype for one control. The included financial services example is fictional. All checks run without an API key. An optional local language model selects supporting excerpts from case notes.
+I built this Python prototype to help an independent risk reviewer check quarterly access reviews. It compares the account list with review decisions and removal tickets, shows which records support each finding, and leaves the final decision with the reviewer.
+
+[Watch the 36-second walkthrough (MP4)](https://raw.githubusercontent.com/JustinRLew/ai-control-validation/main/docs/walkthrough.mp4) · [Inspect the synthetic case](demo.json) · [Run it locally](#run-the-example)
+
+[![Quarterly access review showing two of five accounts supported, a late removal and a self-review](docs/overview.png)](docs/walkthrough.mp4)
+
+*The report above comes from a fictional finance team. The demo runs offline with model assistance disabled.*
+
+## What a reviewer would do
+
+The policy names an owner, sets a quarterly schedule, lists authorized reviewers and gives the team five calendar days to remove access. All four fields are present. That still leaves three questions about how the control operated.
+
+| Account | Evidence | Follow-up |
+| --- | --- | --- |
+| **A102** | The March 15 removal decision set a March 20 deadline. Ticket IAM-42 closed March 22. | Check for account activity during the two extra days and investigate the delay. |
+| **A103** | The account and reviewer IDs match. | Request a fresh review from an authorized, independent reviewer. |
+| **A104** | The account appears in the population but has no matching decision. | Ask for the dated record. Missing evidence alone cannot establish whether the review occurred. |
+
+A101 and A105 met the account checks. In this example, reviewer R22 returns the assessment for follow-up. The application records the reason against a fingerprint of the exact report, so a later revision has its own decision history.
+
+![Review history showing R22’s decision and follow-up requests for the three accounts](docs/decision.png)
+
+## Engineering decisions
+
+**Use rules for facts and a model for context.** The five-day deadline is a date calculation. Anyone can reproduce the A102 result from `/reviews/1`, `/removals/0` and `/policy/removal_days` in [demo.json](demo.json). The model has no role in that calculation.
+
+**Limit what the model can contribute.** An optional local model can select an excerpt about why a delay occurred. For A102, the notes mention a wait for manager approval. The agent accepts an excerpt only if the account ID and exact text appear in the cited note. The reviewer checks whether that explanation is credible. A quote cannot clear a finding.
+
+**Keep the review usable during an outage.** The rule engine and report work without a model. If the local service is unavailable, the report identifies the incomplete step. The integration test uses a simulated chat service. Live model accuracy remains unmeasured.
 
 ## Run the example
 
@@ -15,27 +43,6 @@ python agent.py assess demo.json
 ```
 
 Open **review.html** in a browser for a printable brief. **review.json** contains the findings, source references and a SHA-256 digest of the input file. Use `python3` instead of `python` if needed.
-
-### What the reviewer sees
-
-Two of five accounts have supporting records for all account checks. The other three require follow-up.
-
-| Account | Finding | Evidence to check |
-| --- | --- | --- |
-| A102 | Removal took seven days against a five-day limit | Compare the March 15 decision with ticket IAM-42 on March 22. |
-| A103 | The account holder reviewed their own access | Check the reviewer ID and request an independent review. |
-| A104 | The account appears in the population without a review | Request the dated review or document the coverage gap. |
-| A101, A105 | The supplied records meet the account checks | Confirm the records are authentic and the population is complete. |
-
-A missing record leaves a question open. It does not establish that someone failed to perform the control.
-
-## How the assessment works
-
-1. **Check the policy.** Look for an owner, quarterly cadence, authorized reviewers and a removal deadline. Report missing or invalid fields separately from account findings.
-2. **Reconcile the population.** Match accounts to decisions and tickets by exact ID. Reject ambiguous inputs such as duplicate decisions, unknown accounts and future evidence.
-3. **Test operation.** Check the review quarter, reviewer independence, authority and calendar days to removal. An open removal within the deadline is pending. Once overdue, the absence of a ticket is flagged as missing evidence.
-4. **Find context.** When enabled, the model sees candidate notes containing the account ID and selects a relevant excerpt. The program checks the source index, literal text and account ID before displaying it. A match establishes provenance only. Reviewers still evaluate relevance and truth.
-5. **Record a decision.** A person accepts the assessment, returns it for follow-up or escalates it. The model cannot sign off or change rule outcomes.
 
 ### Optional local AI
 
@@ -70,6 +77,13 @@ Copy [demo.json](demo.json) to try another synthetic case. Use ISO dates (YYYY-M
 
 ## Verification and limits
 
-Run `python -m unittest -v`. Tests cover the deadline boundary, unauthorized and self-reviews, input conflicts, missing evidence, fabricated quotes, HTML escaping and history separation. The integration test uses a simulated chat service and skips if port 11434 is occupied. It checks the adapter and review flow. Real model accuracy remains unmeasured.
+Run `python -m unittest -v`. Tests cover the deadline boundary, unauthorized and self-reviews, input conflicts, missing evidence, fabricated quotes, HTML escaping and history separation. The integration test skips if port 11434 is occupied.
 
 The prototype assumes a trustworthy population and a single decision per account. It cannot verify source authenticity, identify omitted accounts outside the supplied list or determine overall control effectiveness. Reviewer IDs are self-reported. Local files and SQLite history can be edited. Production use would require authenticated reviewers, protected evidence storage, retention controls and independent validation of the rules and model.
+
+## Code guide
+
+- [agent.py](agent.py) validates input, applies policy rules, verifies suggested excerpts and records decisions.
+- [report.py](report.py) renders a printable HTML brief and escapes untrusted text.
+- [Unit tests](test_agent.py) and the [end-to-end test](test_integration.py) exercise the rules and review workflow.
+- [Demo capture](docs/demo.py) generates the screenshots and captioned video from the synthetic example. Only media generation needs browser and video tooling. See the [demo workflow](.github/workflows/demo.yml) for setup.
